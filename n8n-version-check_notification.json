@@ -1,0 +1,554 @@
+{
+  "name": "n8n version check & notification",
+  "nodes": [
+    {
+      "parameters": {
+        "fromEmail": "from@domain.xy",
+        "toEmail": "to@domain.xy",
+        "subject": "=New n8n version available: {{ $('Compare versions').item.json.latestVersion }}",
+        "html": "=<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \n                      \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Neue n8n-Version</title>\n</head>\n<body style=\"margin: 0; padding: 5px; font-size: 20px; font-family: Arial, sans-serif; color: #222222;\">\n<p><b>New n8n version available!</b></p>\n<p>A new n8n release is available.</p>\n<p>Installed: {{ $('Compare versions').item.json.installedVersion }}</p>\n<p>Latest: {{ $('Compare versions').item.json.latestVersion }}</p>\n<p>See <a href=\"https://docs.n8n.io/release-notes\">release notes</a></p>\n</body>\n</html>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1104,
+        752
+      ],
+      "id": "c629082e-72d5-437e-aa0c-f1c74a960591",
+      "name": "Send email",
+      "webhookId": "e2684a76-c8e2-4462-9a46-e431a977db48"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        944
+      ],
+      "id": "460f807b-6e97-4d4f-b84b-e011cb50c2d8",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        384
+      ],
+      "id": "2527f6b1-71c2-445b-8d68-977b7ab68044",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## Start\nAutomatically start the workflow at a chosen interval",
+        "height": 272,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "52ff4846-1b42-44e0-865a-477a8999fa5d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### Send email\nConfigure SMTP and sender / receiver email addresses or use another mail node (e.g., Gmail)",
+        "height": 288
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1024,
+        624
+      ],
+      "typeVersion": 1,
+      "id": "b7fa278d-4a03-4812-b338-751e06433a0d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## n8n version check & notification\nThis workflow periodically checks if a new n8n version is available and sends an email notification only when needed.\n\n🔹 Reads the locally installed version via shell (`n8n --version`).\n🔹 Fetches the latest version from the npm registry (`https://registry.npmjs.org/n8n/latest`).\n🔹 Compares both versions and upserts the release into an n8n Datatable.\n🔹 Sends an email only if no mail has been sent for this version yet, or if the last mail is older than the defined threshold (default: 8 h).\n\n⚙️ Check interval: configurable in the “Schedule Trigger” node\n⚙️ Send email: configure your SMTP credentials and email addresses (\"From Email\", \"To Email\")\n⏱️ Minimum time between emails: set in the “If (send window)” node\n📧 SMTP/Gmail node can be swapped as needed\n\n💡 The workflow needs an n8n datatable (here: \"n8n update info\") containing these columns:\n     🔹\"n8nVersion\": Type: \"string\"\n     🔹\"emailSent\": Type: \"datetime\"\n\nMake sure to connect the datatable nodes in this workflow to your own datatable.\n\n\n💡 You can test the workflow by changing `const installedVersion` in the \"Compare versions\" code node to a lower n8n version than yours.\n",
+        "height": 448,
+        "width": 992,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "de7a609c-3fe3-4ca1-a774-349af5e80a5e",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "AoqJ5wHGb4QNtnt0",
+          "mode": "list",
+          "cachedResultName": "n8n update info",
+          "cachedResultUrl": "/projects/Urb6xUcV3Su9cmjJ/datatables/AoqJ5wHGb4QNtnt0"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "n8nVersion",
+              "keyValue": "={{ $json.latestVersion }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "n8nVersion": "={{ $json.latestVersion }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "n8nVersion",
+              "displayName": "n8nVersion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "emailSent",
+              "displayName": "emailSent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        560,
+        768
+      ],
+      "id": "2b18f0bf-8dfe-436e-aa6e-ab38a216ee7f",
+      "name": "Upsert row(s)"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "AoqJ5wHGb4QNtnt0",
+          "mode": "list",
+          "cachedResultName": "n8n update info",
+          "cachedResultUrl": "/projects/Urb6xUcV3Su9cmjJ/datatables/AoqJ5wHGb4QNtnt0"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "n8nVersion",
+              "keyValue": "={{ $('Upsert row(s)').item.json.n8nVersion }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "emailSent": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "n8nVersion",
+              "displayName": "n8nVersion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "emailSent",
+              "displayName": "emailSent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        752
+      ],
+      "id": "f2977e99-641c-4fd6-9de9-bd29edbce555",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "content": "### Installed version\nResolve installed n8n version via shell command",
+        "height": 272,
+        "width": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "c04b8a00-7a75-492e-b82b-c4a852e28060",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "command": "n8n --version"
+      },
+      "name": "Shell Command",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        288,
+        384
+      ],
+      "id": "f62e2aac-7b14-43b9-882f-8a9ca20df5b1"
+    },
+    {
+      "parameters": {
+        "content": "### Latest version\nFetch latest n8n version from the npm registry",
+        "height": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "1c95cfc1-a5f8-435c-b6d7-0715bba6e53f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "### Compare\nCheck whether an update is required by comparing installed vs. latest",
+        "height": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        752,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "8efd9fb9-7fe7-44f2-9fd1-c257892fae85",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "jsCode": "const installedVersion = $('Shell Command').first().json.stdout;\nconst latestVersion    = $('HTTP Request').first().json.version;\n\nconst installed = installedVersion.split('.').map(Number);\nconst latest    = latestVersion.split('.').map(Number);\n\nfunction isHigher(a,b){\n  for(let i=0; i<Math.max(a.length,b.length); i++){\n    const ai = a[i] || 0;\n    const bi = b[i] || 0;\n    if(ai < bi) return true;\n    if(ai > bi) return false;\n  }\n  return false;\n}\n\nconst updateNeeded = isHigher(installed, latest);\n\nreturn [\n  {\n    json: {\n      installedVersion,\n      latestVersion,\n      updateNeeded\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        384
+      ],
+      "id": "28845764-209c-4aca-ac09-2f804fcdb8eb",
+      "name": "Compare versions"
+    },
+    {
+      "parameters": {
+        "content": "### Condition\nIf an update is required",
+        "height": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        672
+      ],
+      "typeVersion": 1,
+      "id": "7e0bbc6e-8b9f-4143-a854-6ea1d4ff6173",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "### Datatable\nInsert or upsert a row for the latest n8n version",
+        "height": 288,
+        "width": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        496,
+        624
+      ],
+      "typeVersion": 1,
+      "id": "c925f815-8d4a-4b32-924c-a06a43d099dd",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "### Condition\nIf no email was sent for this version yet, or the last email is older than X hours",
+        "height": 288
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        752,
+        624
+      ],
+      "typeVersion": 1,
+      "id": "bc7a95f3-d5d7-4050-a9f8-6889ade4ec59",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "### Datatable\nUpdate the `emailSent` timestamp for the latest n8n version",
+        "height": 288
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1296,
+        624
+      ],
+      "typeVersion": 1,
+      "id": "a021a415-6d11-45f3-82df-fb073c5bc863",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "685e4cd6-80ce-4c42-8040-0887c40ba08f",
+              "leftValue": "={{ $json.updateNeeded }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        784
+      ],
+      "id": "8783fd93-b41a-4fc4-81ff-ba1f1e39a973",
+      "name": "If (updateNeeded)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6b2921e9-087a-4183-800f-9ecd8291d839",
+              "leftValue": "={{ $json.emailSent }}",
+              "rightValue": "",
+              "operator": {
+                "type": "dateTime",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f2e28c84-de50-472d-bbe9-db1da486bd2b",
+              "leftValue": "={{ $json.emailSent }}",
+              "rightValue": "={{ $now.minus({hours: 8}) }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "before"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        768
+      ],
+      "id": "70573a99-ce4f-4f70-96b3-72d79a727906",
+      "name": "If (send window)",
+      "notesInFlow": false,
+      "notes": "This condition checks whether an email has already been sent for the latestVersion, or if the last dispatch is too old.\nDefault age condition:\n{{ $json.emailSent }} is before {{ $now.minus({hours: 8}) }}\nMeaning: the `emailSent` date in the Datatable row for this n8n version is older than 8 hours."
+    },
+    {
+      "parameters": {
+        "url": "https://registry.npmjs.org/n8n/latest",
+        "options": {}
+      },
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        544,
+        384
+      ],
+      "id": "c41ddbac-900e-4d21-ada7-709ccaceb033"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Shell Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If (updateNeeded)": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shell Command": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Compare versions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare versions": {
+      "main": [
+        [
+          {
+            "node": "If (updateNeeded)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)": {
+      "main": [
+        [
+          {
+            "node": "If (send window)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If (send window)": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cd4bf082-021e-4856-8c81-c3b99608e5ae",
+  "meta": {
+    "instanceId": "1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9"
+  },
+  "id": "ieU635fcvIOfTbP4",
+  "tags": []
+}
