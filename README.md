@@ -94,7 +94,7 @@ You can simulate a new update to verify the workflow works correctly:
 
 ## 📄 Installation
 
-1. Download [`n8n-version-check_notification.json`](./n8n-version-check_notification.json)
+1. Download `n8n-version-check_notification.json`.
 2. In your n8n editor, click **Import Workflow → From File**
 3. Update SMTP credentials, email addresses and Datatable connection
 4. Save and activate the workflow
