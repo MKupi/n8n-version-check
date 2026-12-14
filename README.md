@@ -1,50 +1,116 @@
-# n8n version check & email notification
+# 🧩 n8n version check & email notification
 
-This workflow checks a self-hosted n8n 3 instance against the official [n8nio/n8n Docker image](https://hub.docker.com/r/n8nio/n8n/tags). When `latest` points to a newer version, it sends an email with both version numbers and a link to the corresponding GitHub release. It never installs updates and requires no AI service.
+Get an email when the official [`n8nio/n8n:latest` Docker image](https://hub.docker.com/r/n8nio/n8n/tags) is newer than your self-hosted n8n 3 instance. Each message includes the installed version, the available version and a link to the matching GitHub release.
 
-By default, the workflow **checks hourly**. It sends the first notification for each new version immediately and repeats it only when the previous email for that version is **more than eight hours old**.
+The workflow **checks hourly** and sends a reminder only when the last email for that version is **more than eight hours old**. You decide when to install the update.
 
-## Requirements
+---
 
-- A self-hosted n8n 3 instance with the **Execute Command** node available. The **Shell Command** step must be able to run `n8n --version` in the environment where the workflow executes.
-- HTTPS access to `hub.docker.com`. The workflow checks that the image includes a matching Linux/ARM64 build, even if the host uses another architecture.
-- An n8n data table and SMTP credentials.
+## ✨ Features
 
-## Installation
+- 🔍 Identifies the release behind `latest` by matching Docker image digests.
+- 🧩 Verifies that the version tag and `latest` point to the same Linux/ARM64 image.
+- 🔢 Compares version numbers numerically, so `3.10.0` correctly ranks above `3.9.9`.
+- 💾 Tracks the last successful email submission separately for each release in an n8n Data Table.
+- 📧 Sends a direct link to the release notes using your SMTP account. No AI service is required.
+- ⚙️ Lets you configure the check frequency and reminder interval independently.
 
-1. Open [the workflow JSON](./n8n-version-check_notification.json) on the branch you want to use and download the raw file.
-2. In the n8n editor, choose **Import from File** and select the downloaded JSON. Leave the workflow unpublished during setup.
-3. Create a data table, for example `n8n update info`, with the two columns below. Select that same table in **Upsert row(s)** and **Update row(s)**. Check that both nodes match rows by `n8nVersion`.
-4. In **Send email**, select your SMTP credentials and replace the sender and recipient placeholders.
-5. Test the comparison as described below, then publish the workflow to enable scheduled checks.
+---
 
-| Column | Type | Purpose |
+## 🏗️ Workflow Overview
+
+| Step | Node | What happens |
 | --- | --- | --- |
-| `n8nVersion` | String | Release number, for example `3.5.8` |
-| `emailSent` | Date (date and time) | Time of the last successful SMTP submission for that version. Leave empty for a new row. |
+| 1 | **Schedule Trigger** | Starts a check every hour by default. |
+| 2 | **Shell Command** | Runs `n8n --version` to read the installed version. |
+| 3 | **HTTP Request** | Retrieves the [latest tag](https://hub.docker.com/v2/namespaces/n8nio/repositories/n8n/tags/latest) and its SHA-256 digest from Docker Hub. |
+| 4 | **Docker tags** | Searches the [tag list](https://hub.docker.com/v2/namespaces/n8nio/repositories/n8n/tags?page_size=100) for a numeric version with the same digest, 100 tags at a time. |
+| 5 | **Compare versions** | Checks the ARM64 image and compares the major, minor and patch numbers. It ignores build and prerelease tags. |
+| 6 | **If (updateNeeded)** | Continues only when the Docker version is newer. |
+| 7 | **Upsert row(s)** | Finds the row for this release or creates one, preserving any previous send time. |
+| 8 | **If (send window)** | Allows the first email for a release or a reminder after the configured interval. |
+| 9 | **Send email** | Submits an HTML message to your SMTP server. |
+| 10 | **Update row(s)** | Records the send time after the SMTP server accepts the message. |
 
-## How the check works
+If the installed version is current or the reminder interval has not elapsed, the run ends at **No Operation, do nothing**.
 
-1. **Shell Command** reads the installed version. **HTTP Request** retrieves the [latest tag](https://hub.docker.com/v2/namespaces/n8nio/repositories/n8n/tags/latest) from Docker Hub.
-2. **Docker tags** reads up to 100 tags per page until a numeric version tag matches the image digest, the results end, or 100 pages have been requested.
-3. **Compare versions** checks the Linux/ARM64 digest and compares major, minor and patch numbers in order. It ignores build and prerelease tags. If the installed version is equal or newer, the workflow stops here.
-4. **Upsert row(s)** finds or creates the release row. **If (send window)** checks its timestamp. After SMTP accepts the email, **Update row(s)** records the send time.
+---
 
-Both HTTP nodes use a 20-second request timeout and allow up to three attempts, five seconds apart. Missing or conflicting version matches in the retrieved pages, invalid version data and mismatched ARM64 images stop the run with an error. Check the failed node in **Executions** for details.
+## 🧮 Required Data Table
 
-## Timing
+**This workflow requires an n8n Data Table.** It uses the table to remember which releases you have already been notified about across separate workflow runs.
 
-- Change **Schedule Trigger** to adjust how often the check runs.
-- In **If (send window)**, change the hours in `$now.minus({hours: 8})` to adjust the reminder interval. Reminders are evaluated at the next scheduled check.
-- Avoid starting a manual run while a scheduled check is in progress. Both runs could read the same timestamp before either updates it and send duplicate emails.
+Create a table in your n8n project, for example `n8n update info`. Add these two columns using the exact names shown below.
 
-## Test without sending email
+| Column | Type | What to store |
+| --- | --- | --- |
+| `n8nVersion` | String | Release number, for example `3.5.8`. The workflow uses this value to find the row. |
+| `emailSent` | Date (date and time) | Time of the last successful SMTP submission. Leave this empty until the first email is sent. |
 
-Select **Compare versions** and use **Execute step** to run that node and its inputs. Check the output fields `installedVersion`, `latestVersion` and `updateNeeded`. Stop there to leave the data table untouched.
+You can start with an empty table. After importing the workflow, select **the same table in both nodes** and verify their mappings.
 
-For a simulated update, pin a single output item on **Shell Command** with `stdout` set to `1.0.0`, then execute **Compare versions** again. Expect `updateNeeded` to be `true` for a newer release. Remove the pinned data before publishing. Running the entire workflow can write to the table and send a real email.
+- **Upsert row(s)** matches `n8nVersion` against `latestVersion` from the comparison and writes only the version number.
+- **Update row(s)** matches the version returned by **Upsert row(s)** and sets `emailSent` to `{{ $now }}`.
 
-## Example email
+For example, if you received a notification for `3.5.8` an hour ago, the next check skips that reminder. If `3.5.9` becomes available in the meantime, its new row has no send time, so you get an email on the first check that detects it.
+
+---
+
+## ⚙️ Configuration
+
+| Setting | Where to change it | Default or action |
+| --- | --- | --- |
+| Check frequency | **Schedule Trigger** | Every hour |
+| Reminder interval | **If (send window)** | Change the `8` in `$now.minus({hours: 8})` to the desired number of hours. Keep the empty timestamp condition for first notifications. |
+| Notification history | **Upsert row(s)** and **Update row(s)** | Select your project's data table in both nodes. |
+| Mail server | **Send email** | Select your SMTP credentials. |
+| Email addresses | **Send email** | Replace the **From Email** and **To Email** placeholders. |
+
+The workflow checks the reminder interval only when it runs. If an email went out at 09:00, a check at exactly 17:00 is still too early. A check at 17:01 qualifies if the update is still available.
+
+---
+
+## 🛡️ Error Handling
+
+Both HTTP nodes use a **20-second timeout** and allow up to **three attempts** with a **five-second pause** between attempts. The tag search stops at the first page with a matching numeric tag, the end of the list or the 100-page limit.
+
+| Symptom | What to check |
+| --- | --- |
+| **Shell Command** fails | Verify that Execute Command is available and that `n8n --version` works where the workflow runs. |
+| A Docker Hub request fails | Check the HTTP status and outbound access to `hub.docker.com` in the failed execution. |
+| **Compare versions** stops with an error | Inspect the installed version and the fetched tags. The workflow requires one distinct matching version across the pages it read and a matching Linux/ARM64 digest. If `latest` changed during the check, retry later. |
+| **Send email** fails | Check SMTP credentials and addresses. The workflow records a new timestamp only after a successful submission. |
+
+Avoid starting a manual run while a scheduled check is in progress. Both runs could read the same timestamp before either updates it and send duplicate emails.
+
+---
+
+## 🧪 Testing
+
+### Check the live versions without sending email
+
+1. Select **Compare versions** and choose **Execute step** to run the comparison and its inputs.
+2. Inspect the output. For example, an available update might look like this:
+
+   ```json
+   {
+     "installedVersion": "3.5.6",
+     "latestVersion": "3.5.8",
+     "updateNeeded": true
+   }
+   ```
+
+3. Stop at this node to leave the data table untouched and avoid sending email.
+
+### Simulate an update
+
+Pin a single output item on **Shell Command** with `stdout` set to `1.0.0`. Execute **Compare versions** again. For a newer Docker release, expect `updateNeeded` to be `true`. Set `stdout` to the exact version returned as `latestVersion` and repeat the check to verify the `false` result.
+
+**Remove the pinned data before publishing.** A full workflow run can write to the table and send a real email.
+
+---
+
+## 📬 Example Email Output
 
 **Subject:** New n8n version available: 3.5.8
 
@@ -53,6 +119,28 @@ For a simulated update, pin a single output item on **Shell Command** with `stdo
 > Installed: 3.5.6\
 > Latest: 3.5.8\
 > See [release notes](https://github.com/n8n-io/n8n/releases/tag/n8n%403.5.8)
+
+---
+
+## 🧰 Compatibility
+
+- Designed for **self-hosted n8n 3** with the **Execute Command** node available. The command must report the version of the instance you want to monitor.
+- Expects a numeric installed version such as `3.5.6`. The comparison targets the stable Docker `latest` tag.
+- Requires a matching **Linux/ARM64** image even if the workflow runs on a different architecture. This check is useful for Raspberry Pi installations.
+- Requires HTTPS access to Docker Hub, an n8n Data Table and an SMTP account.
+
+---
+
+## 📄 Installation
+
+1. Open [n8n-version-check_notification.json](./n8n-version-check_notification.json) on the branch you want to use and download the raw file.
+2. In the n8n editor, choose **Import from File** and select the downloaded JSON. Leave the workflow unpublished during setup.
+3. Create the [required data table](#-required-data-table) and select it in both table nodes.
+4. Configure SMTP, email addresses and timing as described in **Configuration**.
+5. [Test the comparison](#-testing) and remove any pinned data.
+6. Publish the workflow to enable scheduled checks.
+
+---
 
 ## 👨‍💻 Author
 
