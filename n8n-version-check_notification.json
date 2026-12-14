@@ -6,7 +6,7 @@
         "fromEmail": "from@domain.xy",
         "toEmail": "to@domain.xy",
         "subject": "=New n8n version available: {{ $('Compare versions').item.json.latestVersion }}",
-        "html": "=<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \n                      \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Neue n8n-Version</title>\n</head>\n<body style=\"margin: 0; padding: 5px; font-size: 20px; font-family: Arial, sans-serif; color: #222222;\">\n<p><b>New n8n version available!</b></p>\n<p>A new n8n release is available.</p>\n<p>Installed: {{ $('Compare versions').item.json.installedVersion }}</p>\n<p>Latest: {{ $('Compare versions').item.json.latestVersion }}</p>\n<p>See <a href=\"https://docs.n8n.io/release-notes\">release notes</a></p>\n</body>\n</html>",
+        "html": "=<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \n                      \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>New n8n version available</title>\n</head>\n<body style=\"margin: 0; padding: 5px; font-size: 20px; font-family: Arial, sans-serif; color: #222222;\">\n<p><b>New n8n version available!</b></p>\n<p>A new n8n release is available.</p>\n<p>Installed: {{ $('Compare versions').item.json.installedVersion }}</p>\n<p>Latest: {{ $('Compare versions').item.json.latestVersion }}</p>\n<p>See <a href=\"https://github.com/n8n-io/n8n/releases/tag/n8n%40{{ $('Compare versions').first().json.latestVersion }}\">release notes</a></p>\n</body>\n</html>",
         "options": {
           "appendAttribution": false
         }
@@ -53,7 +53,7 @@
     },
     {
       "parameters": {
-        "content": "## Start\nAutomatically start the workflow at a chosen interval",
+        "content": "## Schedule\nCheck for updates every hour.",
         "height": 272,
         "width": 192
       },
@@ -68,7 +68,7 @@
     },
     {
       "parameters": {
-        "content": "### Send email\nConfigure SMTP and sender / receiver email addresses or use another mail node (e.g., Gmail)",
+        "content": "### Send email\nSet SMTP credentials and both email addresses. The link opens this release on GitHub.",
         "height": 288
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -82,9 +82,9 @@
     },
     {
       "parameters": {
-        "content": "## n8n version check & notification\nThis workflow periodically checks if a new n8n version is available and sends an email notification only when needed.\n\n🔹 Reads the locally installed version via shell (`n8n --version`).\n🔹 Fetches the latest version from the npm registry (`https://registry.npmjs.org/n8n/latest`).\n🔹 Compares both versions and upserts the release into an n8n Datatable.\n🔹 Sends an email only if no mail has been sent for this version yet, or if the last mail is older than the defined threshold (default: 8 h).\n\n⚙️ Check interval: configurable in the “Schedule Trigger” node\n⚙️ Send email: configure your SMTP credentials and email addresses (\"From Email\", \"To Email\")\n⏱️ Minimum time between emails: set in the “If (send window)” node\n📧 SMTP/Gmail node can be swapped as needed\n\n💡 The workflow needs an n8n datatable (here: \"n8n update info\") containing these columns:\n     🔹\"n8nVersion\": Type: \"string\"\n     🔹\"emailSent\": Type: \"datetime\"\n\nMake sure to connect the datatable nodes in this workflow to your own datatable.\n\n\n💡 You can test the workflow by changing `const installedVersion` in the \"Compare versions\" code node to a lower n8n version than yours.\n",
+        "content": "## n8n 3 update notifications\nCheck the installed version against the official `n8nio/n8n:latest` Docker image. This workflow sends email only. It never installs an update.\n\n### Before you publish\n1. Make sure **Shell Command** can run `n8n --version` in the n8n container.\n2. Connect **Upsert row(s)** and **Update row(s)** to the same data table. Create `n8nVersion` (String) and `emailSent` (Date) columns.\n3. Configure SMTP, the sender and the recipient in **Send email**.\n\n### Timing and checks\n**Schedule Trigger** runs hourly. **If (send window)** allows another email for the same version after more than eight hours.\nDocker Hub must return a matching version tag and Linux/ARM64 image. Each request allows three attempts with a five-second pause.\n\nTo check the comparison without sending email or writing to the table, execute only **Compare versions** and its inputs.",
         "height": 448,
-        "width": 992,
+        "width": 1248,
         "color": 3
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -218,7 +218,7 @@
     },
     {
       "parameters": {
-        "content": "### Installed version\nResolve installed n8n version via shell command",
+        "content": "### Installed version\nRead the running version with `n8n --version`.",
         "height": 272,
         "width": 224
       },
@@ -246,7 +246,7 @@
     },
     {
       "parameters": {
-        "content": "### Latest version\nFetch latest n8n version from the npm registry",
+        "content": "### Docker Hub\nRead the digest of `n8nio/n8n:latest`.",
         "height": 272
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -260,12 +260,12 @@
     },
     {
       "parameters": {
-        "content": "### Compare\nCheck whether an update is required by comparing installed vs. latest",
+        "content": "### Compare versions\nVerify Linux/ARM64 and compare numeric versions.",
         "height": 272
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        752,
+        1024,
         272
       ],
       "typeVersion": 1,
@@ -274,12 +274,12 @@
     },
     {
       "parameters": {
-        "jsCode": "const installedVersion = $('Shell Command').first().json.stdout;\nconst latestVersion    = $('HTTP Request').first().json.version;\n\nconst installed = installedVersion.split('.').map(Number);\nconst latest    = latestVersion.split('.').map(Number);\n\nfunction isHigher(a,b){\n  for(let i=0; i<Math.max(a.length,b.length); i++){\n    const ai = a[i] || 0;\n    const bi = b[i] || 0;\n    if(ai < bi) return true;\n    if(ai > bi) return false;\n  }\n  return false;\n}\n\nconst updateNeeded = isHigher(installed, latest);\n\nreturn [\n  {\n    json: {\n      installedVersion,\n      latestVersion,\n      updateNeeded\n    }\n  }\n];"
+        "jsCode": "const installedVersion = String($('Shell Command').first().json.stdout ?? '').trim();\nconst latest = $('HTTP Request').first().json;\nconst version = /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/;\nconst digest = /^sha256:[0-9a-f]{64}$/;\nfunction parse(v) {\n  if (typeof v !== 'string' || !version.test(v) || !v.split('.').map(Number).every(Number.isSafeInteger))\n    throw new Error('Invalid n8n version: ' + v);\n  return v.split('.').map(Number);\n}\nconst installed = parse(installedVersion);\nif (latest.name !== 'latest' || !digest.test(latest.digest))\n  throw new Error('Docker Hub returned an invalid digest for latest.');\nfunction arm(tag) {\n  const img = tag.images?.find(i => i.os === 'linux' && i.architecture === 'arm64');\n  if (!digest.test(img?.digest)) throw new Error('Missing or invalid Linux/ARM64 image for ' + tag.name);\n  return img.digest;\n}\nconst platform = arm(latest);\nconst matches = new Set();\nfor (const item of $input.all()) {\n  const tags = item.json.results;\n  if (!Array.isArray(tags)) throw new Error('Invalid Docker Hub tag list.');\n  for (const tag of tags) {\n    if (tag.name === 'latest' && tag.digest !== latest.digest)\n      throw new Error('The latest digest changed during the check.');\n    if (tag.digest !== latest.digest || !version.test(tag.name)) continue;\n    if (arm(tag) !== platform) throw new Error('Linux/ARM64 digest mismatch for ' + tag.name);\n    matches.add(tag.name);\n  }\n}\nif (matches.size !== 1) throw new Error('Expected exactly one version for latest. Matches: ' + matches.size);\nconst [latestVersion] = matches;\nconst target = parse(latestVersion);\nconst index = target.findIndex((v,i) => v !== installed[i]);\nconst updateNeeded = index !== -1 && target[index] > installed[index];\nreturn [{ json: { installedVersion, latestVersion, updateNeeded }, pairedItem: { item: 0 } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        816,
+        1088,
         384
       ],
       "id": "28845764-209c-4aca-ac09-2f804fcdb8eb",
@@ -287,7 +287,7 @@
     },
     {
       "parameters": {
-        "content": "### Condition\nIf an update is required",
+        "content": "### Update available?\nContinue only if the Docker version is newer.",
         "height": 272
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -301,7 +301,7 @@
     },
     {
       "parameters": {
-        "content": "### Datatable\nInsert or upsert a row for the latest n8n version",
+        "content": "### Track the release\nFind or create the row for `n8nVersion`.",
         "height": 288,
         "width": 224
       },
@@ -316,7 +316,7 @@
     },
     {
       "parameters": {
-        "content": "### Condition\nIf no email was sent for this version yet, or the last email is older than X hours",
+        "content": "### Send reminder?\nSend if `emailSent` is empty or more than eight hours old.",
         "height": 288
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -330,7 +330,7 @@
     },
     {
       "parameters": {
-        "content": "### Datatable\nUpdate the `emailSent` timestamp for the latest n8n version",
+        "content": "### Record send time\nSet `emailSent` after SMTP accepts the message.",
         "height": 288
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -423,8 +423,10 @@
     },
     {
       "parameters": {
-        "url": "https://registry.npmjs.org/n8n/latest",
-        "options": {}
+        "url": "https://hub.docker.com/v2/namespaces/n8nio/repositories/n8n/tags/latest",
+        "options": {
+          "timeout": 20000
+        }
       },
       "name": "HTTP Request",
       "type": "n8n-nodes-base.httpRequest",
@@ -433,7 +435,64 @@
         544,
         384
       ],
-      "id": "c41ddbac-900e-4d21-ada7-709ccaceb033"
+      "id": "c41ddbac-900e-4d21-ada7-709ccaceb033",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "url": "https://hub.docker.com/v2/namespaces/n8nio/repositories/n8n/tags?page_size=100",
+        "options": {
+          "timeout": 20000,
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.next || !$response.body.results || $response.body.results.some(t => t.digest === $('HTTP Request').first().json.digest && /^[0-9]+[.][0-9]+[.][0-9]+$/.test(t.name)) }}",
+              "limitPagesFetched": true,
+              "maxRequests": 100,
+              "requestInterval": 500
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "name": "Docker tags",
+      "position": [
+        816,
+        384
+      ],
+      "id": "bd8cda49-369f-42b3-a1d6-5c38a136b9b8",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "content": "### Version tags\nFetch up to 100 tags per page until a version matches the digest.",
+        "height": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        752,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "28bbaad5-cdb0-4b76-bb94-f675232e92dc",
+      "name": "Sticky Note6"
     }
   ],
   "pinData": {},
@@ -493,7 +552,7 @@
       "main": [
         [
           {
-            "node": "Compare versions",
+            "node": "Docker tags",
             "type": "main",
             "index": 0
           }
@@ -534,6 +593,17 @@
         [
           {
             "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Docker tags": {
+      "main": [
+        [
+          {
+            "node": "Compare versions",
             "type": "main",
             "index": 0
           }
