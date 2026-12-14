@@ -5,8 +5,8 @@
       "parameters": {
         "fromEmail": "from@domain.xy",
         "toEmail": "to@domain.xy",
-        "subject": "=New n8n version available: {{ $('Compare versions').item.json.latestVersion }}",
-        "html": "=<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \n                      \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>New n8n version available</title>\n</head>\n<body style=\"margin: 0; padding: 5px; font-size: 20px; font-family: Arial, sans-serif; color: #222222;\">\n<p><b>New n8n version available!</b></p>\n<p>A new n8n release is available.</p>\n<p>Installed: {{ $('Compare versions').item.json.installedVersion }}</p>\n<p>Latest: {{ $('Compare versions').item.json.latestVersion }}</p>\n<p>See <a href=\"https://github.com/n8n-io/n8n/releases/tag/n8n%40{{ $('Compare versions').first().json.latestVersion }}\">release notes</a></p>\n</body>\n</html>",
+        "subject": "=New n8n version available ({{ $('Compare versions').first().json.releaseChannel }}): {{ $('Compare versions').first().json.latestVersion }}",
+        "html": "=<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \n                      \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>New n8n version available</title>\n</head>\n<body style=\"margin: 0; padding: 5px; font-size: 20px; font-family: Arial, sans-serif; color: #222222;\">\n<p><b>New n8n version available!</b></p>\n<p>Docker channel: <b>{{ $('Compare versions').first().json.releaseChannel }}</b></p>\n<p>Installed: {{ $('Compare versions').item.json.installedVersion }}</p>\n<p>Latest: {{ $('Compare versions').item.json.latestVersion }}</p>\n<p>See <a href=\"https://github.com/n8n-io/n8n/releases/tag/n8n%40{{ $('Compare versions').first().json.latestVersion }}\">release notes</a></p>\n</body>\n</html>",
         "options": {
           "appendAttribution": false
         }
@@ -45,7 +45,7 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        48,
+        -208,
         384
       ],
       "id": "2527f6b1-71c2-445b-8d68-977b7ab68044",
@@ -53,13 +53,13 @@
     },
     {
       "parameters": {
-        "content": "## Schedule\nCheck for updates every hour.",
+        "content": "## Schedule\nRun the check once an hour.",
         "height": 272,
         "width": 192
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        0,
+        -256,
         272
       ],
       "typeVersion": 1,
@@ -68,7 +68,7 @@
     },
     {
       "parameters": {
-        "content": "### Send email\nSet SMTP credentials and both email addresses. The link opens this release on GitHub.",
+        "content": "### Send email\nSet SMTP credentials and addresses. The email names the channel and links to GitHub.",
         "height": 288
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -82,14 +82,14 @@
     },
     {
       "parameters": {
-        "content": "## n8n 3 update notifications\nCheck the installed version against the official `n8nio/n8n:latest` Docker image. This workflow sends email only. It never installs an update.\n\n### Before you publish\n1. Make sure **Shell Command** can run `n8n --version` in the n8n container.\n2. Connect **Upsert row(s)** and **Update row(s)** to the same data table. Create `n8nVersion` (String) and `emailSent` (Date) columns.\n3. Configure SMTP, the sender and the recipient in **Send email**.\n\n### Timing and checks\n**Schedule Trigger** runs hourly. **If (send window)** allows another email for the same version after more than eight hours.\nDocker Hub must return a matching version tag and Linux/ARM64 image. Each request allows three attempts with a five-second pause.\n\nTo check the comparison without sending email or writing to the table, execute only **Compare versions** and its inputs.",
+        "content": "## n8n 3 update notifications\nOpen **Release channel** and set `releaseChannel` to `latest` (stable, default) or `beta` (preview). This selects the Docker tag to monitor. It never changes the installed image.\n\n### Before you publish\n1. Check that **Shell Command** can run `n8n --version` where the workflow executes.\n2. Select the same data table in **Upsert row(s)** and **Update row(s)**. Create `n8nVersion` (String) and `emailSent` (Date) columns.\n3. Set SMTP credentials, sender and recipient in **Send email**.\n\n### Checks and reminders\nThe hourly check matches the selected tag to a numeric version and verifies the Linux/ARM64 image. Each HTTP node allows three attempts, five seconds apart.\nReminders require more than eight hours between emails. Both channels share the same history for a given version.\n\nTo test without sending email or writing to the table, execute only **Compare versions** and its inputs.",
         "height": 448,
-        "width": 1248,
+        "width": 1504,
         "color": 3
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        0,
+        -256,
         -192
       ],
       "typeVersion": 1,
@@ -218,13 +218,13 @@
     },
     {
       "parameters": {
-        "content": "### Installed version\nRead the running version with `n8n --version`.",
+        "content": "### Installed version\nRead the current version with `n8n --version`.",
         "height": 272,
         "width": 224
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        224,
+        -32,
         272
       ],
       "typeVersion": 1,
@@ -239,14 +239,14 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        288,
+        32,
         384
       ],
       "id": "f62e2aac-7b14-43b9-882f-8a9ca20df5b1"
     },
     {
       "parameters": {
-        "content": "### Docker Hub\nRead the digest of `n8nio/n8n:latest`.",
+        "content": "### Docker Hub\nFetch the digest for the selected `n8nio/n8n` tag.",
         "height": 272
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -260,7 +260,7 @@
     },
     {
       "parameters": {
-        "content": "### Compare versions\nVerify Linux/ARM64 and compare numeric versions.",
+        "content": "### Compare versions\nVerify the selected tag and ARM64 digest, then compare versions.",
         "height": 272
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -274,7 +274,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const installedVersion = String($('Shell Command').first().json.stdout ?? '').trim();\nconst latest = $('HTTP Request').first().json;\nconst version = /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/;\nconst digest = /^sha256:[0-9a-f]{64}$/;\nfunction parse(v) {\n  if (typeof v !== 'string' || !version.test(v) || !v.split('.').map(Number).every(Number.isSafeInteger))\n    throw new Error('Invalid n8n version: ' + v);\n  return v.split('.').map(Number);\n}\nconst installed = parse(installedVersion);\nif (latest.name !== 'latest' || !digest.test(latest.digest))\n  throw new Error('Docker Hub returned an invalid digest for latest.');\nfunction arm(tag) {\n  const img = tag.images?.find(i => i.os === 'linux' && i.architecture === 'arm64');\n  if (!digest.test(img?.digest)) throw new Error('Missing or invalid Linux/ARM64 image for ' + tag.name);\n  return img.digest;\n}\nconst platform = arm(latest);\nconst matches = new Set();\nfor (const item of $input.all()) {\n  const tags = item.json.results;\n  if (!Array.isArray(tags)) throw new Error('Invalid Docker Hub tag list.');\n  for (const tag of tags) {\n    if (tag.name === 'latest' && tag.digest !== latest.digest)\n      throw new Error('The latest digest changed during the check.');\n    if (tag.digest !== latest.digest || !version.test(tag.name)) continue;\n    if (arm(tag) !== platform) throw new Error('Linux/ARM64 digest mismatch for ' + tag.name);\n    matches.add(tag.name);\n  }\n}\nif (matches.size !== 1) throw new Error('Expected exactly one version for latest. Matches: ' + matches.size);\nconst [latestVersion] = matches;\nconst target = parse(latestVersion);\nconst index = target.findIndex((v,i) => v !== installed[i]);\nconst updateNeeded = index !== -1 && target[index] > installed[index];\nreturn [{ json: { installedVersion, latestVersion, updateNeeded }, pairedItem: { item: 0 } }];"
+        "jsCode": "const releaseChannel = $('Release channel').first().json.releaseChannel;\nif (!['latest', 'beta'].includes(releaseChannel)) throw new Error('Release channel must be latest or beta.');\nconst installedVersion = String($('Shell Command').first().json.stdout ?? '').trim();\nconst channelTag = $('HTTP Request').first().json;\nconst version = /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/;\nconst digest = /^sha256:[0-9a-f]{64}$/;\nfunction parse(v) {\n  if (typeof v !== 'string' || !version.test(v) || !v.split('.').map(Number).every(Number.isSafeInteger))\n    throw new Error('Invalid n8n version: ' + v);\n  return v.split('.').map(Number);\n}\nconst installed = parse(installedVersion);\nif (channelTag.name !== releaseChannel || !digest.test(channelTag.digest))\n  throw new Error('Docker Hub returned an invalid digest for ' + releaseChannel + '.');\nfunction arm(tag) {\n  const img = tag.images?.find(i => i.os === 'linux' && i.architecture === 'arm64');\n  if (!digest.test(img?.digest)) throw new Error('Missing or invalid Linux/ARM64 image for ' + tag.name);\n  return img.digest;\n}\nconst platform = arm(channelTag);\nconst matches = new Set();\nfor (const item of $input.all()) {\n  const tags = item.json.results;\n  if (!Array.isArray(tags)) throw new Error('Invalid Docker Hub tag list.');\n  for (const tag of tags) {\n    if (tag.name === releaseChannel && tag.digest !== channelTag.digest)\n      throw new Error('The digest changed during the check for ' + releaseChannel + '.');\n    if (tag.digest !== channelTag.digest || !version.test(tag.name)) continue;\n    if (arm(tag) !== platform) throw new Error('Linux/ARM64 digest mismatch for ' + tag.name);\n    matches.add(tag.name);\n  }\n}\nif (matches.size !== 1) throw new Error('Expected exactly one version for ' + releaseChannel + '. Matches: ' + matches.size);\nconst [latestVersion] = matches;\nconst target = parse(latestVersion);\nconst index = target.findIndex((v,i) => v !== installed[i]);\nconst updateNeeded = index !== -1 && target[index] > installed[index];\nreturn [{ json: { installedVersion, latestVersion, updateNeeded, releaseChannel }, pairedItem: { item: 0 } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -287,7 +287,7 @@
     },
     {
       "parameters": {
-        "content": "### Update available?\nContinue only if the Docker version is newer.",
+        "content": "### Update available?\nContinue only if the selected release is newer.",
         "height": 272
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -301,7 +301,7 @@
     },
     {
       "parameters": {
-        "content": "### Track the release\nFind or create the row for `n8nVersion`.",
+        "content": "### Track the release\nFind or create one row per version across both channels.",
         "height": 288,
         "width": 224
       },
@@ -330,7 +330,7 @@
     },
     {
       "parameters": {
-        "content": "### Record send time\nSet `emailSent` after SMTP accepts the message.",
+        "content": "### Record send time\nSave the timestamp after SMTP accepts the email.",
         "height": 288
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -423,7 +423,7 @@
     },
     {
       "parameters": {
-        "url": "https://hub.docker.com/v2/namespaces/n8nio/repositories/n8n/tags/latest",
+        "url": "={{ ['latest', 'beta'].includes($json.releaseChannel) ? 'https://hub.docker.com/v2/namespaces/n8nio/repositories/n8n/tags/' + $json.releaseChannel : '' }}",
         "options": {
           "timeout": 20000
         }
@@ -482,7 +482,7 @@
     },
     {
       "parameters": {
-        "content": "### Version tags\nFetch up to 100 tags per page until a version matches the digest.",
+        "content": "### Version tags\nCheck 100 tags per page for a matching numeric version.",
         "height": 272
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -493,6 +493,46 @@
       "typeVersion": 1,
       "id": "28bbaad5-cdb0-4b76-bb94-f675232e92dc",
       "name": "Sticky Note6"
+    },
+    {
+      "id": "a5065a72-e32a-4e89-9c18-15ab2bd78ce0",
+      "name": "Release channel",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        384
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "082d79a2-000e-45df-9269-70efe2572d70",
+              "name": "releaseChannel",
+              "value": "latest",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "906be473-d022-4ffa-94bb-c6a183b8c9d1",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        272
+      ],
+      "parameters": {
+        "width": 240,
+        "height": 272,
+        "color": 4,
+        "content": "### Release channel\nSet `releaseChannel` to `latest` (default) or `beta`."
+      }
     }
   ],
   "pinData": {},
@@ -541,7 +581,7 @@
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Release channel",
             "type": "main",
             "index": 0
           }
@@ -604,6 +644,17 @@
         [
           {
             "node": "Compare versions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release channel": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
             "type": "main",
             "index": 0
           }
