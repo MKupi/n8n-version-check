@@ -8,11 +8,11 @@ The workflow **checks hourly** and sends a reminder only when the last email for
 
 ## 📦 Available Versions
 
-**For channel selection**, import [the workflow JSON in this branch](./n8n-version-check_notification.json). The published v3.0.0 asset checks only `latest`.
+**New in v3.1.0:** Choose `latest` or `beta` in the [Release channel node](#choose-a-release-channel). The default is `latest`, so existing stable installations can keep their current channel.
 
 | n8n version | Workflow release | Status | Download |
 | --- | --- | --- | --- |
-| n8n 3.x | [v3.0.0](https://github.com/MKupi/n8n-version-check/releases/tag/v3.0.0) | 🟢 Stable release | [Workflow JSON for n8n 3](https://github.com/MKupi/n8n-version-check/releases/download/v3.0.0/n8n-version-check_notification.json) |
+| n8n 3.x | [v3.1.0](https://github.com/MKupi/n8n-version-check/releases/tag/v3.1.0) | 🟢 Stable release | [Workflow JSON for n8n 3](https://github.com/MKupi/n8n-version-check/releases/download/v3.1.0/n8n-version-check_notification.json) |
 | n8n 2.x | [v2.0.0](https://github.com/MKupi/n8n-version-check/releases/tag/v2.0.0) | 🟡 Legacy | [Workflow JSON for n8n 2](https://github.com/MKupi/n8n-version-check/releases/download/v2.0.0/n8n-version-check_notification.json) |
 
 ---
@@ -161,7 +161,9 @@ Pin a single output item on **Shell Command** with `stdout` set to `1.0.0`. Exec
 
 ## 📄 Installation
 
-1. Open [n8n-version-check_notification.json](./n8n-version-check_notification.json) in this branch and download the raw file.
+**Upgrading from v3.0.0?** You can reuse your existing data table and SMTP credentials. Reconnect them after import and check the schedule and email addresses. If you import a separate copy, disable the old workflow before publishing the replacement to avoid duplicate notifications.
+
+1. Download [n8n-version-check_notification.json](https://github.com/MKupi/n8n-version-check/releases/download/v3.1.0/n8n-version-check_notification.json) from the v3.1.0 release.
 2. In the n8n editor, choose **Import from File** and select the downloaded JSON. Leave the workflow unpublished during setup.
 3. Create the [required data table](#-required-data-table) and select it in both table nodes.
 4. [Choose a release channel](#choose-a-release-channel) and configure SMTP, email addresses and timing as described in **Configuration**.
