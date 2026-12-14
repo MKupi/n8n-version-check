@@ -1,7 +1,18 @@
 # 🧩 n8n version check & email notification
 
-This workflow automatically checks if a **new n8n version** is available and sends an **email notification** — only when needed.  
+**Legacy workflow for n8n 2.x.** This workflow checks the npm registry for updates. For n8n 3.x, use the Docker Hub workflow linked below.
 It’s designed for self-hosted n8n instances and uses **n8n Datatables** to avoid repeated notifications for the same version.
+
+---
+
+## 📦 Available Versions
+
+Choose the workflow that matches the major version of your n8n instance. Download the JSON file to import it into n8n.
+
+| n8n version | Workflow release | Status | Download |
+| --- | --- | --- | --- |
+| n8n 3.x | [v3.0.0](https://github.com/MKupi/n8n-version-check/releases/tag/v3.0.0) | 🟢 Current | [Workflow JSON for n8n 3](https://github.com/MKupi/n8n-version-check/releases/download/v3.0.0/n8n-version-check_notification.json) |
+| n8n 2.x | [v2.0.0](https://github.com/MKupi/n8n-version-check/releases/tag/v2.0.0) | 🟡 Legacy | [Workflow JSON for n8n 2](https://github.com/MKupi/n8n-version-check/releases/download/v2.0.0/n8n-version-check_notification.json) |
 
 ---
 
@@ -10,7 +21,7 @@ It’s designed for self-hosted n8n instances and uses **n8n Datatables** to avo
 - 🔍 Checks for new n8n releases via the official npm registry (`https://registry.npmjs.org/n8n/latest`)
 - 🧠 Compares your **installed version** with the **latest available version**
 - 💾 Stores version and email timestamp in an **n8n Datatable**
-- 📧 Sends email alerts only once per version (or after a configurable time)
+- 📧 Sends a reminder when the last email for that version is more than eight hours old
 - ⚙️ Fully configurable check and notification intervals
 
 ---
@@ -18,7 +29,7 @@ It’s designed for self-hosted n8n instances and uses **n8n Datatables** to avo
 ## 🏗️ Workflow Overview
 
 1. **Schedule Trigger** — runs the workflow at your desired interval  
-   (default: every 8 hours)
+   (default: every hour)
 2. **Shell Command** — gets the currently installed n8n version via `n8n --version`
 3. **HTTP Request** — fetches the latest version from the npm registry
 4. **Compare Versions (Code Node)** — compares both versions
@@ -86,7 +97,7 @@ You can simulate a new update to verify the workflow works correctly:
 
 ## 🧰 Compatibility
 
-- n8n ≥ 1.113.2  
+- Self-hosted n8n 2.x with the **Execute Command** node available.
 - Works with both **Docker** and **local Node.js** installations  
 - Requires the **Datatable feature**
 
@@ -94,7 +105,7 @@ You can simulate a new update to verify the workflow works correctly:
 
 ## 📄 Installation
 
-1. Download [`n8n-version-check_notification.json`](https://raw.githubusercontent.com/MKupi/n8n-version-check/refs/heads/main/n8n-version-check_notification.json).
+1. Download [`n8n-version-check_notification.json`](https://github.com/MKupi/n8n-version-check/releases/download/v2.0.0/n8n-version-check_notification.json).
 2. In your n8n editor, click **Import Workflow → From File**
 3. Update SMTP credentials, email addresses and Datatable connection
 4. Save and activate the workflow
