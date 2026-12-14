@@ -6,6 +6,17 @@ The workflow **checks hourly** and sends a reminder only when the last email for
 
 ---
 
+## 📦 Available Versions
+
+Choose the workflow that matches the major version of your n8n instance. Download the JSON file to import it into n8n.
+
+| n8n version | Workflow release | Status | Download |
+| --- | --- | --- | --- |
+| n8n 3.x | [v3.0.0](https://github.com/MKupi/n8n-version-check/releases/tag/v3.0.0) | 🟢 Current | [Workflow JSON for n8n 3](https://github.com/MKupi/n8n-version-check/releases/download/v3.0.0/n8n-version-check_notification.json) |
+| n8n 2.x | [v2.0.0](https://github.com/MKupi/n8n-version-check/releases/tag/v2.0.0) | 🟡 Legacy | [Workflow JSON for n8n 2](https://github.com/MKupi/n8n-version-check/releases/download/v2.0.0/n8n-version-check_notification.json) |
+
+---
+
 ## ✨ Features
 
 - 🔍 Identifies the release behind `latest` by matching Docker image digests.
@@ -133,7 +144,7 @@ Pin a single output item on **Shell Command** with `stdout` set to `1.0.0`. Exec
 
 ## 📄 Installation
 
-1. Open [n8n-version-check_notification.json](./n8n-version-check_notification.json) on the branch you want to use and download the raw file.
+1. Download [n8n-version-check_notification.json](https://github.com/MKupi/n8n-version-check/releases/download/v3.0.0/n8n-version-check_notification.json) for n8n 3.
 2. In the n8n editor, choose **Import from File** and select the downloaded JSON. Leave the workflow unpublished during setup.
 3. Create the [required data table](#-required-data-table) and select it in both table nodes.
 4. Configure SMTP, email addresses and timing as described in **Configuration**.
